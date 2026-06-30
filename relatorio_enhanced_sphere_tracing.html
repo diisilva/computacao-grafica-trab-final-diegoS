@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enhanced Sphere Tracing — Relatório e Seminário</title>
+<style>
+:root{
+  --bg:#0f1117;--card:#171d2b;--card2:#20283a;--text:#e8edf7;--muted:#a6b0c3;
+  --soft:#74819a;--line:#313a52;--accent:#48c6ef;--accent2:#e8b14a;--ok:#7dcc7d;--bad:#e27d9e;
+  --code:#0b1020;--shadow:0 18px 44px rgba(0,0,0,.28);--radius:18px;
+}
+[data-theme="light"]{
+  --bg:#f6f8fb;--card:#ffffff;--card2:#eef3f9;--text:#182335;--muted:#4f5f74;
+  --soft:#6c7a8d;--line:#d9e1ec;--accent:#007a8a;--accent2:#9a5d00;--ok:#2d7a35;--bad:#a33d60;
+  --code:#101828;--shadow:0 18px 44px rgba(17,24,39,.10);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.65}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{max-width:1160px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:18px;justify-content:space-between}.brand{font-weight:800;letter-spacing:.2px;color:var(--accent)}.navlinks{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.navlinks a,.toggle{font-size:.86rem;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:999px;background:transparent}.toggle{cursor:pointer}.navlinks a:hover,.toggle:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+main{max-width:1160px;margin:auto;padding:32px 22px 70px}.hero{padding:50px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:stretch}.hero-card,.panel{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 95%,var(--accent) 5%),var(--card));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.hero-card{padding:34px}.tag{display:inline-block;color:var(--accent2);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.77rem;margin-bottom:14px}.hero h1{font-size:clamp(2.2rem,6vw,4.7rem);line-height:.98;margin:0 0 18px;letter-spacing:-.055em}.hero h1 span{color:var(--accent)}.subtitle{font-size:1.08rem;color:var(--muted);max-width:760px;margin:0 0 24px}.authors{display:flex;gap:10px;flex-wrap:wrap}.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--text);font-size:.9rem}.panel{padding:24px}.meta{display:grid;gap:12px}.meta div{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.meta b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-bottom:4px}.meta span{font-weight:650}.section{padding:34px 0;border-top:1px solid var(--line)}h2{font-size:1.7rem;margin:0 0 16px;letter-spacing:-.02em}h3{font-size:1.12rem;color:var(--accent);margin:22px 0 8px}p{color:var(--muted);margin:0 0 12px}.grid{display:grid;gap:16px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}.card h3,.card h4{margin-top:0}.card h4{margin:0 0 8px;font-size:1rem}.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#06101a;font-weight:900;margin-right:10px;font-size:.92rem}.callout{border-left:4px solid var(--accent2);background:color-mix(in srgb,var(--card2) 80%,var(--accent2) 8%);padding:16px 18px;border-radius:12px;margin:16px 0;color:var(--text)}.callout p{color:var(--text)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:table}th,td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{background:var(--card2);color:var(--text);font-size:.86rem;text-transform:uppercase;letter-spacing:.06em}td{color:var(--muted)}tr:last-child td{border-bottom:0}.ok{color:var(--ok);font-weight:800}.partial{color:var(--accent2);font-weight:800}.no{color:var(--bad);font-weight:800}.code{background:var(--code);color:#d7e3ff;border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto;font-family:Consolas,Monaco,monospace;font-size:.88rem;line-height:1.55}.kbd{font-family:Consolas,monospace;border:1px solid var(--line);background:var(--card2);padding:1px 6px;border-radius:6px;color:var(--accent)}.diagram{display:grid;gap:10px}.step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.step b{color:var(--accent2)}.step .bubble{min-width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#06101a;font-weight:900}.refs li{margin:8px 0;color:var(--muted)}footer{padding:28px;text-align:center;border-top:1px solid var(--line);color:var(--soft)}
+@media(max-width:850px){.hero,.grid.two,.grid.three{grid-template-columns:1fr}.navlinks{display:none}table{font-size:.9rem}.hero-card{padding:24px}}
+@media print{header,.toggle{display:none}body{background:white;color:#111}.card,.hero-card,.panel{box-shadow:none}main{max-width:100%;padding:0}.section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <div class="brand">Enhanced Sphere Tracing</div>
+    <div class="navlinks">
+      <a href="#aderencia">Aderência</a><a href="#artigo">Artigo</a><a href="#algoritmos">Algoritmos</a><a href="#implementacao">Implementação</a><a href="#execucao">Execução</a><a href="#cena">Cena</a><a href="#conclusao">Conclusão</a>
+      <button class="toggle" onclick="toggleTheme()">☀ / ☾</button>
+    </div>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-card">
+      <div class="tag">Trabalho 3.1 e 3.2 — Tópicos Especiais em Computação Gráfica</div>
+      <h1>Enhanced<br><span>Sphere Tracing</span></h1>
+      <p class="subtitle">Relatório e apresentação sobre melhorias de desempenho e qualidade para renderização de superfícies implícitas com Signed Distance Functions.</p>
+      <div class="authors"><span class="chip">Miruna Onofrei</span><span class="chip">Diego Silva</span><span class="chip">Computação Gráfica</span></div>
+    </div>
+    <aside class="panel">
+      <div class="meta">
+        <div><b>Artigo</b><span>Enhanced Sphere Tracing</span></div>
+        <div><b>Autores do artigo</b><span>Benjamin Keinert, Henry Schäfer, Johann Korndörfer, Urs Ganse e Marc Stamminger</span></div>
+        <div><b>Publicação</b><span>STAG: Smart Tools and Apps for Graphics, 2014</span></div>
+        <div><b>DOI</b><span><a href="https://doi.org/10.2312/stag.20141233" target="_blank">10.2312/stag.20141233</a></span></div>
+        <div><b>Área</b><span>Renderização 3D, ray casting, superfícies implícitas e SDF</span></div>
+        <div><b>Implementação</b><span>Python 3, PyOpenGL, FreeGLUT e Fragment Shader GLSL 1.20</span></div>
+      </div>
+    </aside>
+  </section>
+
+  <section id="aderencia" class="section">
+    <h2><span class="num">1</span>Aderência ao enunciado</h2>
+    <p>O enunciado pede um relatório e uma apresentação sobre um tópico de computação gráfica, contendo identificação do artigo, autores, área, algoritmos, resumo, conclusões e uma implementação total ou parcial do trabalho lido. Este material foi estruturado exatamente nesses pontos.</p>
+    <table>
+      <thead><tr><th>Item solicitado</th><th>Como foi atendido</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Nome do artigo</td><td>Enhanced Sphere Tracing.</td><td class="ok">Atendido</td></tr>
+        <tr><td>Autores do artigo</td><td>Benjamin Keinert, Henry Schäfer, Johann Korndörfer, Urs Ganse e Marc Stamminger.</td><td class="ok">Atendido</td></tr>
+        <tr><td>Área de implementação</td><td>Renderização 3D baseada em ray casting de superfícies implícitas com Signed Distance Functions.</td><td class="ok">Atendido</td></tr>
+        <tr><td>Algoritmos utilizados</td><td>Sphere Tracing, over-relaxation, seleção screen-space de interseção, dynamic epsilon, fixed-point iteration, bounding volumes convexos, normais por gradiente finito, Phong, soft shadow e ambient occlusion.</td><td class="ok">Atendido</td></tr>
+        <tr><td>Resumo</td><td>Apresentado na seção 3 deste relatório.</td><td class="ok">Atendido</td></tr>
+        <tr><td>Conclusões e observações</td><td>Apresentadas na seção final, com pontos fortes, limitações e relação com a disciplina.</td><td class="ok">Atendido</td></tr>
+        <tr><td>Implementação total ou parcial</td><td>Implementação parcial e didática em Python + GLSL, cobrindo a parte central do artigo e demonstrando as demais ideias principais quando viável.</td><td class="partial">Parcial, declarada</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="artigo" class="section">
+    <h2><span class="num">2</span>O que é o artigo</h2>
+    <p>O artigo <strong>Enhanced Sphere Tracing</strong> propõe melhorias sobre o Sphere Tracing clássico. Sphere Tracing é uma técnica de ray casting para renderizar superfícies implícitas representadas por funções de distância assinada, conhecidas como <strong>Signed Distance Functions</strong> ou SDF.</p>
+    <p>No método clássico, cada raio sai da câmera e avança no espaço usando como tamanho de passo a distância estimada até a superfície mais próxima. Isso é seguro, porque evita atravessar a superfície quando a função de distância é válida, mas pode ser lento em regiões onde muitos passos pequenos são necessários.</p>
+    <div class="callout"><p><strong>Ideia central do artigo:</strong> manter a flexibilidade das SDFs, mas melhorar desempenho e qualidade visual por meio de passos mais agressivos, controle de erro, escolha melhor do ponto de interseção e redução de artefatos.</p></div>
+
+    <h3>Motivo da escolha</h3>
+    <p>O artigo foi escolhido porque conecta vários conceitos fundamentais da disciplina de Computação Gráfica: representação geométrica, ray tracing/ray casting, renderização em GPU, shading, tratamento de interseção, erro numérico e desempenho em tempo real. Além disso, o tema permite uma implementação visual e interativa, facilitando a apresentação em seminário.</p>
+
+    <h3>Alinhamento com Computação Gráfica</h3>
+    <div class="grid three">
+      <div class="card"><h4>Representação geométrica</h4><p>Usa superfícies implícitas e SDFs em vez de malhas triangulares tradicionais.</p></div>
+      <div class="card"><h4>Renderização</h4><p>Gera a imagem pixel a pixel por raios lançados a partir da câmera.</p></div>
+      <div class="card"><h4>GPU e shaders</h4><p>O algoritmo roda no Fragment Shader, aproximando a execução real em paralelo usada em aplicações gráficas.</p></div>
+      <div class="card"><h4>Iluminação</h4><p>Aplica normais por gradiente finito, Phong, sombra suave e oclusão ambiente.</p></div>
+      <div class="card"><h4>Precisão numérica</h4><p>Discute tolerâncias, self-intersection, critério de convergência e erro em screen-space.</p></div>
+      <div class="card"><h4>Desempenho</h4><p>Compara Sphere Tracing clássico com variações aceleradas por over-relaxation.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">3</span>Resumo do artigo</h2>
+    <p>O artigo parte do Sphere Tracing clássico de Hart, no qual a interseção entre um raio e uma superfície implícita é aproximada iterativamente. A cada etapa, o ponto atual do raio avalia uma função de distância assinada. O resultado indica um raio seguro de avanço, chamado no artigo de <em>unbounding sphere</em>.</p>
+    <p>A contribuição do trabalho de Keinert et al. é mostrar que esse processo pode ser acelerado e melhorado. O método de <strong>over-relaxation</strong> permite avançar mais do que a distância tradicional, multiplicando o passo por um fator ω. Como isso pode ultrapassar a superfície, o artigo propõe um critério de segurança baseado na sobreposição das esferas consecutivas e um retorno conservativo quando há risco.</p>
+    <p>Além disso, o artigo propõe uma métrica em <strong>screen-space</strong> para escolher melhor o ponto de interseção quando a convergência não ocorre dentro do limite de iterações, um <strong>ε dinâmico</strong> para reduzir self-intersection em raios secundários, uma etapa de <strong>fixed-point iteration</strong> para reduzir descontinuidades e uma otimização para objetos convexos envolvidos por <strong>bounding volumes</strong>.</p>
+  </section>
+
+  <section id="algoritmos" class="section">
+    <h2><span class="num">4</span>Algoritmos e técnicas utilizadas</h2>
+    <div class="grid two">
+      <div class="card"><h3>Sphere Tracing clássico</h3><p>Avança o raio por <code>t += f(p)</code>, em que <code>f(p)</code> é a distância assinada até a superfície mais próxima. Serve como baseline para comparar com a versão aprimorada.</p></div>
+      <div class="card"><h3>Over-relaxation</h3><p>Troca o passo conservativo por <code>t += ω · f(p)</code>, com <code>ω ∈ [1, 2)</code>. O objetivo é reduzir o número de avaliações da SDF.</p></div>
+      <div class="card"><h3>Fallback conservativo</h3><p>Quando as esferas consecutivas não se sobrepõem, a relaxação pode ter passado por uma superfície. A implementação desliga temporariamente o fator de relaxação e volta ao comportamento conservativo.</p></div>
+      <div class="card"><h3>Screen-space selection</h3><p>Escolhe o melhor candidato de interseção pelo menor erro projetado na tela, evitando usar apenas o último ponto visitado pelo raio.</p></div>
+      <div class="card"><h3>Dynamic ε</h3><p>Calcula um deslocamento local para raios secundários com <code>εdynamic = 2 · max(εmin, |f(p)|)</code>. No código, a ideia foi adaptada ao raio de sombra.</p></div>
+      <div class="card"><h3>Fixed-point iteration</h3><p>Refina o ponto final de interseção para reduzir descontinuidades visuais, principalmente em texturas procedurais e regiões sensíveis a erro.</p></div>
+      <div class="card"><h3>Bounding volume convexo</h3><p>Modo demonstrativo que limita a marcha do raio a uma esfera de bounding envolvendo um objeto convexo, reduzindo espaço vazio percorrido.</p></div>
+      <div class="card"><h3>Shading auxiliar</h3><p>Foram adicionados Phong, normal por gradiente finito, soft shadow e ambient occlusion para tornar a demonstração visualmente compreensível.</p></div>
+    </div>
+
+    <h3>Pipeline da implementação</h3>
+    <div class="diagram">
+      <div class="step"><span class="bubble">1</span><div><b>Geração do raio.</b> Para cada pixel, calcula-se a direção do raio a partir da câmera e das coordenadas normalizadas da tela.</div></div>
+      <div class="step"><span class="bubble">2</span><div><b>Avaliação da SDF.</b> A função <code>map()</code> retorna a menor distância da cena e o material associado.</div></div>
+      <div class="step"><span class="bubble">3</span><div><b>Marcha clássica ou enhanced.</b> A metade esquerda pode usar Sphere Tracing clássico; a direita usa a versão enhanced.</div></div>
+      <div class="step"><span class="bubble">4</span><div><b>Controle de erro.</b> A versão enhanced aplica over-relaxation, fallback conservativo e seleção de candidato em screen-space.</div></div>
+      <div class="step"><span class="bubble">5</span><div><b>Refinamento.</b> Opcionalmente aplica fixed-point iteration no ponto encontrado.</div></div>
+      <div class="step"><span class="bubble">6</span><div><b>Iluminação.</b> Calcula normal por gradiente finito, luz difusa, especular, sombra suave, oclusão ambiente e névoa.</div></div>
+    </div>
+  </section>
+
+  <section id="implementacao" class="section">
+    <h2><span class="num">5</span>O que foi implementado</h2>
+    <table>
+      <thead><tr><th>Técnica do artigo</th><th>Status no novo script</th><th>Observação técnica</th></tr></thead>
+      <tbody>
+        <tr><td>Sphere Tracing clássico</td><td class="ok">Implementado</td><td>Função <code>traceClassic()</code>, usada como baseline visual.</td></tr>
+        <tr><td>Over-relaxation</td><td class="ok">Implementado</td><td>Função <code>traceEnhanced()</code>, com <code>omega</code> controlável entre 1.00 e 1.95.</td></tr>
+        <tr><td>Fallback conservativo</td><td class="ok">Implementado</td><td>Usa o critério do paper baseado em <code>(radius + previousRadius) &lt; stepLength</code>.</td></tr>
+        <tr><td>Screen-space aware intersection point selection</td><td class="ok">Implementado</td><td>Guarda o candidato com menor erro <code>radius / t</code> e permite terminar por erro subpixel.</td></tr>
+        <tr><td>Dynamic ε para self-intersection</td><td class="partial">Adaptado</td><td>O artigo aplica especialmente a refração; no código a ideia foi aplicada ao raio secundário de sombra.</td></tr>
+        <tr><td>Fixed-point discontinuity reduction</td><td class="ok">Implementado</td><td>Três iterações de refinamento após a marcha do raio.</td></tr>
+        <tr><td>Otimização para objetos convexos com bounding volumes</td><td class="partial">Demo didática</td><td>Modo <span class="kbd">B</span> usa uma esfera de bounding para limitar a marcha em objeto convexo.</td></tr>
+        <tr><td>Path tracing/global illumination</td><td class="no">Não implementado</td><td>Não era necessário para a proposta da disciplina; o foco ficou na demonstração interativa do algoritmo.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Trecho central do algoritmo enhanced</h3>
+    <pre class="code">bool sorFail = (localOmega &gt; 1.0001) &amp;&amp; ((radius + previousRadius) &lt; stepLength);
+
+if (sorFail) {
+    stepLength -= localOmega * stepLength;
+    localOmega = 1.0;
+} else {
+    stepLength = signedRadius * localOmega;
+}
+
+float error = radius / max(t, 0.0001);
+if (!sorFail &amp;&amp; error &lt; candidateError) {
+    candidateT = t;
+    candidateError = error;
+}</pre>
+
+    <div class="callout"><p>Esse trecho é a principal correção em relação à primeira versão: agora o fallback não depende apenas da troca de sinal do SDF, mas sim do critério geométrico de sobreposição das esferas consecutivas, mais alinhado ao Listing 2 do artigo.</p></div>
+  </section>
+
+  <section id="execucao" class="section">
+    <h2><span class="num">6</span>Como executar</h2>
+    <p>O script principal é <strong>enhanced_sphere_tracing_full.py</strong>. Ele abre uma janela OpenGL e executa o shader em tempo real.</p>
+    <h3>Instalação das dependências</h3>
+    <pre class="code">pip install PyOpenGL PyOpenGL_accelerate</pre>
+    <p>Em Linux, Ubuntu ou WSL com suporte gráfico:</p>
+    <pre class="code">sudo apt update
+sudo apt install freeglut3-dev</pre>
+    <h3>Execução</h3>
+    <pre class="code">python enhanced_sphere_tracing_full.py</pre>
+    <h3>Controles da demonstração</h3>
+    <table>
+      <thead><tr><th>Tecla</th><th>Ação</th></tr></thead>
+      <tbody>
+        <tr><td><span class="kbd">C</span> ou <span class="kbd">R</span></td><td>Alterna comparação lado a lado: clássico na esquerda e enhanced na direita.</td></tr>
+        <tr><td><span class="kbd">H</span></td><td>Alterna heatmap de iterações, útil para enxergar o custo de cada pixel.</td></tr>
+        <tr><td><span class="kbd">M</span></td><td>Ativa/desativa a métrica de screen-space.</td></tr>
+        <tr><td><span class="kbd">F</span></td><td>Ativa/desativa fixed-point iteration.</td></tr>
+        <tr><td><span class="kbd">E</span></td><td>Ativa/desativa dynamic epsilon nos raios secundários de sombra.</td></tr>
+        <tr><td><span class="kbd">B</span></td><td>Ativa/desativa a demonstração com bounding volume convexo.</td></tr>
+        <tr><td><span class="kbd">+</span> / <span class="kbd">-</span></td><td>Aumenta/diminui o fator de relaxação <code>omega</code>.</td></tr>
+        <tr><td><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> e setas</td><td>Movem a posição da luz.</td></tr>
+        <tr><td><span class="kbd">ESC</span></td><td>Fecha a aplicação.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="cena" class="section">
+    <h2><span class="num">7</span>A cena de demonstração — objetos e interações</h2>
+    <p>A cena foi projetada para exercitar o algoritmo com <strong>quatro tipos distintos de SDF</strong>, cada um com características geométricas diferentes. Isso é importante porque o Enhanced Sphere Tracing não é específico para esferas — ele funciona com qualquer função de distância, e a variedade de primitivas demonstra isso na prática.</p>
+
+    <div class="grid two" style="margin-bottom:1.5rem">
+      <div class="card">
+        <h4>🟡 Esfera animada + Torus — <code>matID 2.0</code></h4>
+        <p>A esfera orbita em torno do torus descrevendo uma trajetória circular no plano XZ, com leve oscilação vertical. Os dois objetos são combinados com <strong><code>smin</code> (smooth union)</strong>: quando se aproximam, fundem-se organicamente sem arestas — a transição é um blend suave controlado pelo parâmetro <code>k = 0.25</code>. Esse efeito é impossível de obter com malhas de triângulos sem custo computacional enorme; com SDF é trivial. O torus também gira lentamente em torno do próprio eixo Y.</p>
+      </div>
+      <div class="card">
+        <h4>🔵 Caixa — <code>matID 3.0</code></h4>
+        <p>Um paralelepípedo com <strong>arestas e cantos vivos</strong>. O SDF de uma caixa (<code>sdBox</code>) tem gradiente abrupto nessas regiões, o que é um caso difícil para o sphere tracing: passos muito grandes podem ultrapassar a superfície sem detectar o hit. A presença da caixa na cena ativa o critério de falha <code>sorFail</code> com mais frequência, testando o fallback conservativo do algoritmo. A ausência de artefatos visíveis nas arestas confirma que o <code>fixedPointRefine</code> está suavizando as descontinuidades corretamente.</p>
+      </div>
+      <div class="card">
+        <h4>🟣 Cápsula — <code>matID 4.0</code></h4>
+        <p>Um cilindro com extremidades hemisféricas, definido por <strong>dois pontos no espaço</strong> (<code>sdCapsule</code>). É a primitiva geometricamente mais diferente das demais — não é centrada na origem, não tem simetria radial simples. Testa que o marching funciona corretamente para objetos em posições arbitrárias na cena, sem depender de simetria.</p>
+      </div>
+      <div class="card">
+        <h4>⬛ Plano com xadrez — <code>matID 1.0</code></h4>
+        <p>Chão infinito definido por <code>sdPlane(p) = p.y + 1.45</code>. O padrão xadrez é calculado em tempo real no shader com <code>floor(pos.xz * 1.5)</code> e <code>mod()</code>, sem textura. Serve como referência visual de perspectiva, profundidade e qualidade das sombras suaves (<em>soft shadow</em>) projetadas pelos outros objetos.</p>
+      </div>
+    </div>
+
+    <h3>Por que a esfera passa por dentro dos outros objetos?</h3>
+    <p>Em geometria implícita com SDF, os objetos <strong>não têm colisão física</strong> — eles existem como campos de distância independentes no espaço. A função <code>map()</code> avalia o mínimo entre todos os SDFs da cena em cada ponto, então dois objetos podem coexistir no mesmo volume sem interagir fisicamente.</p>
+    <p>A esfera e o torus usam <code>smin</code> (smooth union), então quando se sobrepõem <strong>fundem-se suavemente</strong>. Já a caixa e a cápsula usam <code>opUnion</code> simples, então quando a esfera passa por dentro deles <strong>não há fusão — os SDFs coexistem</strong> e o algoritmo simplesmente renderiza o objeto mais próximo da câmera em cada pixel.</p>
+
+    <div class="callout" style="margin-top:1rem">
+      <strong>Por que isso é importante para o algoritmo?</strong> Quando a esfera entra dentro da caixa ou da cápsula, o SDF da cena pode se tornar <strong>negativo em algumas regiões</strong> (o raio está simultaneamente dentro de dois objetos). Esse é o cenário mais crítico para o sphere tracing: a over-relaxation pode ultrapassar a superfície sem detectar. É exatamente nesses momentos que o critério <code>sorFail</code> é ativado — as unbounding spheres consecutivas deixam de se sobrepor, o algoritmo detecta o overshoot e aciona o fallback conservativo (volta ao ponto seguro anterior e avança pelo raio conservativo). A esfera interpenetrando os objetos é, portanto, um <strong>teste ativo e contínuo das correções do artigo</strong>.
+    </div>
+
+    <h3>A diferença visual entre <code>smin</code> e <code>opUnion</code></h3>
+    <p>Observar a esfera ao lado dos quatro objetos revela diretamente essa distinção: com o torus ela <strong>funde e se separa suavemente</strong> (a geometria muda de forma); com a caixa e a cápsula ela simplesmente <strong>passa por dentro sem alteração de forma</strong>. Esse contraste é um dos pontos mais didáticos da cena para demonstrar na apresentação.</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">8</span>Observações para o seminário</h2>
+    <div class="grid two">
+      <div class="card"><h3>O que mostrar ao vivo</h3><p>Comece com a comparação ligada. Mostre a diferença entre clássico e enhanced. Depois ative o heatmap para explicar que a técnica busca reduzir iterações. Em seguida, altere o omega com <span class="kbd">+</span> e <span class="kbd">-</span>.</p></div>
+      <div class="card"><h3>O que destacar verbalmente</h3><p>Explique que nem toda imagem muda drasticamente; o ganho principal está no número de avaliações da SDF e no controle de erro. Isso é coerente com o objetivo do artigo.</p></div>
+      <div class="card"><h3>Limitação honesta</h3><p>A implementação não replica as cenas completas do artigo nem path tracing. Ela é uma demonstração acadêmica das técnicas centrais em uma cena própria.</p></div>
+      <div class="card"><h3>Ponto forte</h3><p>O código permite ligar e desligar as técnicas, então a apresentação não fica apenas teórica. O professor consegue ver a relação entre artigo, algoritmo e implementação.</p></div>
+    </div>
+  </section>
+
+  <section id="conclusao" class="section">
+    <h2><span class="num">8</span>Conclusões e observações sobre o artigo</h2>
+    <p>O artigo é relevante porque mostra que uma técnica conceitualmente simples, o Sphere Tracing, pode se tornar mais competitiva quando combinada com critérios de erro, relaxação controlada e pós-processamento geométrico. A abordagem é especialmente interessante para cenas procedurais e representações compactas baseadas em SDF.</p>
+    <p>A principal vantagem é permitir renderização de geometrias implícitas complexas sem depender diretamente de malhas triangulares. Ao mesmo tempo, o artigo deixa claro que a escolha de parâmetros, como <code>omega</code> e tolerâncias de erro, exige cuidado para equilibrar desempenho, robustez e qualidade visual.</p>
+    <p>Como trabalho de Computação Gráfica, o tema é bem adequado porque integra teoria geométrica, implementação em GPU, renderização interativa, iluminação e análise de desempenho. A implementação desenvolvida não reproduz todo o ambiente experimental do paper, mas implementa uma parte significativa das ideias e serve como demonstração prática do algoritmo.</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">9</span>Referências</h2>
+    <ol class="refs">
+      <li>KEINERT, B.; SCHÄFER, H.; KORNDÖRFER, J.; GANSE, U.; STAMMINGER, M. <strong>Enhanced Sphere Tracing</strong>. STAG: Smart Tools and Apps for Graphics, 2014. DOI: <a href="https://doi.org/10.2312/stag.20141233" target="_blank">10.2312/stag.20141233</a>.</li>
+      <li>HART, J. C. <strong>Sphere Tracing: A Geometric Method for the Antialiased Ray Tracing of Implicit Surfaces</strong>. The Visual Computer, 1996.</li>
+      <li>WHITTED, T. <strong>An Improved Illumination Model for Shaded Display</strong>. Communications of the ACM, 1980.</li>
+      <li>EVANS, A. <strong>Fast Approximations for Global Illumination on Dynamic Scenes</strong>. ACM SIGGRAPH Courses, 2006.</li>
+    </ol>
+  </section>
+</main>
+<footer>Relatório e material de seminário — Miruna Onofrei e Diego Silva</footer>
+<script>
+function toggleTheme(){
+  const html=document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+}
+</script>
+</body>
+</html>
